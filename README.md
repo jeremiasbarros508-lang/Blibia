@@ -23,7 +23,7 @@ Abra o endereço no celular e use a opção de adicionar à tela inicial. Depois
 
 A ARC vendida hoje pertence à Sociedade Bíblica do Brasil, e a Corrigida Fiel, à Sociedade Bíblica Trinitariana. Nenhuma das duas pode ser copiada para um repositório público sem licença. Cada versículo tem um botão que abre o mesmo trecho na ARC atual.
 
-Na cópia digital de 1911 foram encontrados 7 erros de digitação em João. Estão corrigidos e listados no app, em Ajustes, Sobre o texto.
+Na cópia digital de 1911 foram encontrados 14 erros de digitação em João. Estão corrigidos e listados no app, em Ajustes, Sobre o texto.
 
 ### Conferência
 

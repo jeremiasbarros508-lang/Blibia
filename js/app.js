@@ -62,7 +62,10 @@
     aqui = history.state.n;
     const v = rota[0] === 'biblia' && +rota[2];
     if (voltou && pos[aqui] != null) scrollTo(0, pos[aqui]);
-    else if (v && $('#v' + v)) abre(v, true);
+    else if (v && $('#v' + v)) {
+      abre(v, true); // e de novo quando as letras carregam, porque o texto muda de altura
+      if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (u.verso === v) abre(v, true); });
+    }
     else { scrollTo(0, 0); if (!primeira && antes !== agora) { const h = $('h1', alvo); if (h) h.focus({ preventScroll: true }); } }
   }
   addEventListener('scroll', () => { if (aqui) pos[aqui] = scrollY; }, { passive: true });
@@ -88,12 +91,19 @@
     const pv = $('#pv'), p = $('#v' + v); if (!pv || !p) return;
     document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); p.classList.add('on');
     u.verso = v; pv.innerHTML = T.verso(cap(), v); pv.scrollTop = 0; document.body.classList.add('com-verso');
-    if (rola) { p.scrollIntoView({ block: 'center' }); return; }
-    // no celular a folha sobe por baixo: garante que o versículo continue à vista
-    if (getComputedStyle(pv).position === 'fixed') { const a = p.getBoundingClientRect(), lim = innerHeight - pv.offsetHeight - 12, cima = 64; if (a.bottom > lim) scrollBy({ top: Math.min(a.bottom - lim, a.top - cima), behavior: 'smooth' }); }
+    encaixa(p, pv, rola);
+  }
+  // no celular o painel sobe por baixo: o versículo tem de caber no espaço que sobra acima dele
+  function encaixa(p, pv, rola) {
+    const cima = 64, a = p.getBoundingClientRect(), fixo = getComputedStyle(pv).position === 'fixed';
+    pv.style.maxHeight = '';
+    if (fixo) { const cabe = pv.offsetTop + pv.offsetHeight - cima - a.height - 12; if (pv.offsetHeight > cabe) pv.style.maxHeight = Math.max(240, cabe) + 'px'; } // versículo comprido: o painel encolhe
+    const base = fixo ? pv.offsetTop - 12 : innerHeight;
+    if (rola) scrollTo(0, scrollY + a.top - cima - Math.max(0, (base - cima - a.height) / 2)); // veio de um link: deixa no meio desse espaço
+    else if (fixo && a.bottom > base) scrollBy({ top: Math.min(a.bottom - base, a.top - cima), behavior: 'smooth' });
   }
   function fecha() { const v = u.verso; u.verso = null; document.body.classList.remove('com-verso'); document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); const pv = $('#pv'); if (pv) pv.innerHTML = '<div class="pv-vazio so-pc"><h2>Sobre o versículo</h2><p>Toque num versículo para ver a explicação.</p></div>'; const b = v && $(`#v${v} .vn`); if (b) b.focus({ preventScroll: true }); }
-  const refaz = () => { const v = u.verso; if (!v) return; const p = $('#v' + v); p.classList.toggle('mk', !!N.e.marcas[id()]); const tem = N.e.notas.some(n => n.ref === id()), t = $('.tem', p); if (tem && !t) p.insertAdjacentHTML('beforeend', '<i class="tem" title="Tem anotação"></i>'); if (!tem && t) t.remove(); $('#pv').innerHTML = T.verso(cap(), v); };
+  const refaz = () => { const v = u.verso; if (!v) return; const p = $('#v' + v); p.classList.toggle('mk', !!N.e.marcas[id()]); const tem = N.e.notas.some(n => n.ref === id()), t = $('.tem', p); if (tem && !t) p.insertAdjacentHTML('beforeend', '<i class="tem" title="Tem anotação"></i>'); if (!tem && t) t.remove(); $('#pv').innerHTML = T.verso(cap(), v); encaixa(p, $('#pv')); };
 
   // ---------- revisão ----------
   const nova = () => ({ fila: N.paraHoje().slice(0, 20), i: 0, certos: 0, esc: null, volta: null });
