@@ -110,3 +110,125 @@ seír | 5387 | príncipe | EZK.34.24 |
 avdá | 5647 | servir | EXO.3.12 |
 tóm | 8535 | íntegro | GEN.25.27 |
 kenaaní | 3669 | cananeu, comerciante | ZEC.14.21 |
+toledót | 8435 | gerações, história da família | GEN.5.1 | תּוֹלְדֹת
+almá | 5959 | moça | ISA.7.14 | 
+ot | 226 | sinal | ISA.7.14 | 
+immanuél | 6005 | Deus conosco | ISA.7.14 | עִמָּנוּ אֵל
+nétser | 5342 | renovo, broto | ISA.11.1 | 
+shuv | 7725 | voltar, arrepender-se | HOS.14.1=14.2 | 
+kokháv | 3556 | estrela | NUM.24.17 | 
+moshél | 4910 | governante | MIC.5.2=5.1 | מוֹשֵׁל
+anáv | 6035 | manso, humilde | PSA.37.11 | 
+ashré | 835 | feliz | PSA.1.1 | אַשְׁרֵי
+tsedaká | 6666 | justiça | GEN.15.6 | 
+tsadík | 6662 | justo | HAB.2.4 | 
+rahamím | 7356 | compaixão | PSA.51.1=51.3 | רַחֲמִים
+bar leváv | 1249 | limpo de coração | PSA.24.4 | בַּר לֵבָב
+mélah | 4417 | sal | LEV.2.13 | 
+ratsáh | 7523 | matar, assassinar | EXO.20.13 | 
+naáf | 5003 | adulterar | EXO.20.14 | 
+hamád | 2530 | cobiçar | EXO.20.17 | 
+shavá | 7650 | jurar | LEV.19.12 | 
+réa | 7453 | próximo | LEV.19.18 | 
+tamím | 8549 | íntegro, completo | DEU.18.13 | 
+kadásh | 6942 | santificar | ISA.29.23 | 
+malkhút | 4438 | reino | PSA.145.13 | 
+shamáyim | 8064 | céus | GEN.1.1 | 
+ratsón | 7522 | vontade | PSA.40.8=40.9 | 
+hok | 2706 | porção certa | PRO.30.8 | 
+emuná | 530 | fé, firmeza | HAB.2.4 | 
+ets | 6086 | árvore | PSA.1.3 | 
+tsaráat | 6883 | lepra, doença de pele | LEV.13.2 | 
+tamé | 2931 | impuro | LEV.13.45 | 
+holí | 2483 | enfermidade | ISA.53.4 | 
+rafá | 7495 | curar | ISA.53.5 | 
+gaár | 1605 | repreender | PSA.106.9 | 
+tsitsít | 6734 | franja | NUM.15.38 | 
+késef | 3701 | prata | ZEC.11.12 | 
+yotsér | 3335 | oleiro | JER.18.2 | יוֹצֵר
+goy | 1471 | nação | ISA.42.1 | 
+mishpát | 4941 | juízo, justiça | ISA.42.1 | 
+kané | 7070 | cana | ISA.42.3 | 
+pishtá | 6594 | pavio de linho | ISA.42.3 | 
+bahír | 972 | escolhido | ISA.42.1 | 
+ratsá | 7521 | agradar-se | ISA.42.1 | 
+mashál | 4912 | parábola, comparação | PSA.78.2 | 
+hidá | 2420 | enigma | PSA.78.2 | 
+éven | 68 | pedra | PSA.118.22 | 
+piná | 6438 | esquina | PSA.118.22 | 
+adón | 113 | senhor | PSA.110.1 | 
+shemá | 8085 | ouve | DEU.6.4 | שְׁמַע
+meód | 3966 | força, tudo o que se tem | DEU.6.5 | 
+maasér | 4643 | dízimo | LEV.27.30 | 
+kanáf | 3671 | asa; ponta da roupa | RUT.2.12 | 
+shikúts | 8251 | abominação | DAN.9.27 | 
+mabúl | 3999 | dilúvio | GEN.7.6 | 
+anán | 6050 | nuvem (aramaico) | DAN.7.13 | 
+kófer | 3724 | resgate | PSA.49.7=49.8 | 
+padá | 6299 | resgatar | PSA.49.7=49.8 | 
+azáv | 5800 | abandonar | PSA.22.1=22.2 | 
+elí | 410 | meu Deus | PSA.22.1=22.2 | אֵלִי
+laág | 3932 | zombar | PSA.22.7=22.8 | 
+rosh | 7219 | fel, veneno | PSA.69.21=69.22 | 
+parókhet | 6532 | véu | EXO.26.31 | 
+sheól | 7585 | o lugar dos mortos | ISA.14.15 | 
+shelishí | 7992 | terceiro | HOS.6.2 | 
+korbán | 7133 | oferta | LEV.1.2 | 
+shofár | 7782 | trombeta de chifre | ISA.27.13 | 
+tsom | 6685 | jejum | ISA.58.6 | 
+tefilá | 8605 | oração | ISA.56.7 | 
+matsá | 4682 | pão sem fermento | EXO.12.15 | 
+seór | 7603 | fermento | EXO.12.15 | 
+yoná | 3123 | pomba | GEN.8.8 | 
+ol | 5923 | jugo | JER.5.5 | 
+margóa | 4771 | descanso | JER.6.16 | 
+nuáh | 5117 | descansar | EXO.33.14 | 
+baal zevúv | 1176 | Baal das moscas | 2KI.1.2 | בַּעַל זְבוּב
+dag | 1709 | peixe | JON.1.17=2.1 | 
+navál | 5036 | tolo | PSA.14.1 | 
+sakhír | 7916 | trabalhador por dia | LEV.19.13 | 
+mishté | 4960 | banquete | ISA.25.6 | 
+kisé | 3678 | trono | PSA.122.5 | 
+rek | 7386 | vazio | JDG.11.3 | 
+gay hinóm | 1516 | vale de Hinom | JOS.15.8 | גֵּי הִנֹּם
+hinné | 2009 | eis | ISA.7.14 | הִנֵּה
+yalád | 3205 | gerar, dar à luz | ISA.9.6=9.5 | 
+kará | 7121 | chamar | HOS.11.1 | 
+yarásh | 3423 | herdar | PSA.37.11 | 
+avél | 57 | enlutado | ISA.61.2 | 
+radáf | 7291 | seguir, perseguir | PSA.34.14=34.15 | 
+otsár | 214 | tesouro | DEU.28.12 | 
+bekhór | 1060 | primogênito | EXO.4.22 | 
+shamén | 8080 | engordar | ISA.6.10 | 
+sháar | 8179 | porta | ISA.38.10 | 
+maftéah | 4668 | chave | ISA.22.22 | 
+kahál | 6951 | assembleia | DEU.9.10 | 
+davák | 1692 | unir, colar | GEN.2.24 | 
+zakhár | 2145 | macho | GEN.1.27 | 
+nekevá | 5347 | fêmea | GEN.1.27 | 
+séfer keritút | 3748 | carta de divórcio | DEU.24.1 | סֵפֶר כְּרִיתֻת
+sarís | 5631 | eunuco | ISA.56.3 | 
+yabám | 2992 | casar com a viúva do irmão | DEU.25.5 | 
+ner | 5216 | lâmpada | PSA.119.105 | 
+shémen | 8081 | azeite | EXO.27.20 | 
+tsavá | 6635 | exército | ISA.34.4 | 
+éver | 5676 | o outro lado | ISA.9.1=8.23 | 
+galíl | 1551 | região, Galileia | ISA.9.1=8.23 | 
+tsalmávet | 6757 | sombra de morte | ISA.9.2=9.1 | 
+nisá | 5254 | pôr à prova | DEU.8.2 | 
+hatsír | 2682 | erva | ISA.40.6 | 
+levoná | 3828 | incenso | ISA.60.6 | 
+zaháv | 2091 | ouro | ISA.60.6 | 
+mor | 4753 | mirra | PSA.45.8=45.9 | 
+bakhá | 1058 | chorar | JER.31.15 | 
+tsélem | 6754 | imagem | GEN.1.27 | 
+het | 2399 | pecado | ISA.53.12 | 
+kapér | 3722 | fazer expiação | LEV.17.11 | 
+panim | 6440 | rosto | NUM.6.25 | 
+ehád | 259 | um | DEU.6.4 | 
+kef | 3710 | rocha | JER.4.29 | 
+pésha | 6588 | transgressão | ISA.53.5 | 
+nahalá | 5159 | herança | PSA.2.8 | 
+régel | 7272 | pé | PSA.110.1 | 
+tov | 2896 | bom | GEN.1.31 | 
+yirá | 3374 | temor, respeito | PSA.111.10 | 

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const L = window.LAMPADA, N = L.n, T = L.telas, $ = (s, p = document) => p.querySelector(s);
+  (L.partes = L.partes || {}).app = 3;
   const alvo = $('#conteudo'), nav = $('#nav'), aviso = $('#aviso'), jan = $('#janela');
   const u = { per: null, rev: null, cad: { f: 'tudo', b: '' }, pal: { b: '' }, novo: 0, nota: null, verso: null, instalar: null, aba: 'explicacao', cheio: false, falhou: false };
   let rota = [], some, visitas = Date.now(), aqui = null; const pos = {};
@@ -17,23 +18,39 @@
   const vai = h => { if (location.hash === h) desenha(); else location.hash = h; };
   const troca = h => { history.replaceState(history.state, '', h); rota = le(); desenha(); };
   const SEM_BARRA = ['licao', 'revisao'];
+  const caminho = (tela, l, ...x) => `#/${[tela, N.pasta(l), ...x].join('/')}`;
+  // endereço antigo, de quando só havia João: #/biblia/3/16 vira #/biblia/joao/3/16
+  const antigo = r => (['licao', 'biblia'].includes(r[0]) && /^\d+$/.test(r[1] || '') ? '#/' + [r[0], 'joao', ...r.slice(1)].join('/') : null);
+  // que livros esta tela precisa ter carregados
+  function precisa([a = 'hoje', b]) {
+    const l = N.codigo(b), dos = refs => [...new Set(refs.map(k => (k || '').split('.')[0]).filter(k => L.livros[k]))];
+    if (a === 'licao') return l ? [l] : [];
+    if (a === 'biblia') return [l || (N.ref(N.e.ultimo) || { l: N.atual() }).l];
+    if (a === 'revisao') return dos(N.paraHoje().slice(0, 20));
+    if (a === 'caderno') return dos([...N.e.notas.map(n => n.ref), ...Object.keys(N.e.marcas)]);
+    return [];
+  }
   function monta() {
-    const [a = 'hoje', b, d] = rota, c = +b;
-    if (a === 'licao' && N.cap(c)) {
-      const p = T.PASSOS.includes(d) ? d : 'contexto';
-      if (p === 'pratica') { if (!N.feito(c)) return troca(`#/licao/${c}/perguntas`), null; return ['João ' + c, T.pratica(c, u.novo === c), 'hoje']; }
-      // só olhar o contexto de outro capítulo não apaga a lição que ficou pela metade
-      if (!N.e.licao || (N.e.licao.c !== c && p !== 'contexto')) N.e.licao = { c, passo: p, r: [] };
-      if (N.e.licao.c === c && T.PASSOS.indexOf(p) > T.PASSOS.indexOf(N.e.licao.passo)) N.e.licao.passo = p;
+    const [a = 'hoje', b, x, d] = rota, l = N.codigo(b), c = +x;
+    if (a === 'licao' && l && N.cap(l, c)) {
+      const p = T.PASSOS.includes(d) ? d : 'contexto', nome = `${N.livro(l)} ${c}`, esta = N.e.licao && N.e.licao.l === l && N.e.licao.c === c;
+      if (p === 'pratica') { if (!N.feito(l, c)) return troca(caminho('licao', l, c, 'perguntas')), null; return [nome, T.pratica(l, c, u.novo === `${l}.${c}`), 'hoje']; }
+      // só olhar o contexto de outro capítulo não apaga a lição que ficou pela metade, nem troca o livro em estudo
+      if (!N.e.licao || (!esta && p !== 'contexto')) N.e.licao = { l, c, passo: p, r: [] };
+      if (N.e.licao.l === l && N.e.licao.c === c && T.PASSOS.indexOf(p) > T.PASSOS.indexOf(N.e.licao.passo)) N.e.licao.passo = p;
+      if (p !== 'contexto') N.e.livro = l;
       N.salva();
-      if (p === 'contexto') return ['Contexto de João ' + c, T.contexto(c), 'hoje'];
-      if (p === 'leitura') return ['João ' + c, T.leitura(c), 'hoje'];
-      if (!u.per || u.per.c !== c) { const i = N.e.licao.r.length; if (i > 2) N.e.licao.r = []; u.per = { c, i: i > 2 ? 0 : i, esc: null }; }
-      return ['Perguntas de João ' + c, T.perguntas(c, u.per), 'hoje'];
+      if (p === 'contexto') return ['Contexto de ' + nome, T.contexto(l, c), 'hoje'];
+      if (p === 'leitura') return [nome, T.leitura(l, c), 'hoje'];
+      if (!u.per || u.per.l !== l || u.per.c !== c) { const i = N.e.licao.r.length; if (i > 2) N.e.licao.r = []; u.per = { l, c, i: i > 2 ? 0 : i, esc: null }; }
+      return ['Perguntas de ' + nome, T.perguntas(l, c, u.per), 'hoje'];
     }
     if (a === 'revisao') { if (!u.rev) u.rev = nova(); return ['Revisão', T.revisao(u.rev), 'revisao']; }
-    if (a === 'trilha') return ['Trilha', T.trilha(), 'trilha'];
-    if (a === 'biblia') { const k = N.cap(c) ? c : N.e.ultimo || N.proxima() || 1; if (N.e.ultimo !== k) { N.e.ultimo = k; N.salva(); } return ['João ' + k, T.biblia(k), 'biblia']; }
+    if (a === 'trilha') return ['Trilha', T.trilha(l || N.atual()), 'trilha'];
+    if (a === 'biblia') {
+      const ult = N.ref(N.e.ultimo), k = l && N.cap(l, c) ? { l, c } : l ? { l, c: ult && ult.l === l ? ult.c : 1 } : ult || { l: N.atual(), c: N.proxima(N.atual()) || 1 }, id = `${k.l}.${k.c}`;
+      if (N.e.ultimo !== id) { N.e.ultimo = id; N.salva(); } return [`${N.livro(k.l)} ${k.c}`, T.biblia(k.l, k.c), 'biblia'];
+    }
     if (a === 'caderno') return ['Caderno', T.caderno(u.cad), 'caderno'];
     if (a === 'palavras') return ['Palavras antigas', T.palavras(u.pal), 'palavras'];
     if (a === 'linha-do-tempo') return ['Linha do tempo', T.tempo(), 'linha-do-tempo'];
@@ -49,10 +66,22 @@
     u.verso = null; u.cheio = false; if (celular.matches) u.aba = 'explicacao';
     if (fica) scrollTo(0, y);
   }
+  // o livro vem de um arquivo à parte: se ainda não veio, busca e só depois troca de tela
+  let espera = 0;
   function entra(primeira) {
+    const r = le(), velho = antigo(r); if (velho) { history.replaceState(history.state, '', velho); return entra(primeira); }
+    const falta = precisa(r).filter(l => !N.tem(l, 'base')), vez = ++espera;
+    if (!falta.length) return mostra(primeira);
+    const devagar = setTimeout(() => { if (vez === espera) { alvo.innerHTML = T.abrindo(); nav.innerHTML = T.nav(''); } }, primeira ? 0 : 250);
+    Promise.all(falta.map(l => N.traz(l, 'base'))).then(() => { clearTimeout(devagar); if (vez === espera) mostra(primeira); }, () => {
+      clearTimeout(devagar); if (vez !== espera) return;
+      rota = r; alvo.innerHTML = T.abrindo(true); nav.innerHTML = T.nav(''); document.body.classList.remove('sem-barra', 'com-verso', 'cheio');
+    });
+  }
+  function mostra(primeira) {
     aqui = null; const antes = rota.join('/'); rota = le(); const agora = rota.join('/');
     if (rota[0] !== 'revisao' || (u.rev && u.rev.i >= u.rev.fila.length)) u.rev = null;
-    if (rota[0] !== 'licao' || rota[2] !== 'perguntas') u.per = null;
+    if (rota[0] !== 'licao' || rota[3] !== 'perguntas') u.per = null;
     if (rota[0] !== 'licao') u.novo = 0;
     if (rota[0] !== 'caderno') u.cad.b = ''; if (rota[0] !== 'palavras') u.pal.b = '';
     if (jan.open) jan.close();
@@ -60,10 +89,10 @@
     const st = history.state, voltou = st && st.n; // já passou por aqui: volta para onde estava
     if (!voltou) history.replaceState({ n: ++visitas }, '');
     aqui = history.state.n;
-    const v = rota[0] === 'biblia' && +rota[2];
+    const v = rota[0] === 'biblia' && +rota[3];
     if (voltou && pos[aqui] != null) scrollTo(0, pos[aqui]);
     else if (v && $('#v' + v)) {
-      const aba = ['comentario', 'original'].includes(rota[3]) && rota[3]; if (aba && !celular.matches) u.aba = aba;
+      const aba = ['comentario', 'original'].includes(rota[4]) && rota[4]; if (aba && !celular.matches) u.aba = aba;
       abre(v, true); // e de novo quando as letras carregam, porque o texto muda de altura
       if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (u.verso === v && !u.cheio) abre(v, true); });
       if (aba && celular.matches && !voltou) aoCheio(aba);
@@ -91,7 +120,7 @@
   }
 
   // ---------- versículo ----------
-  const cap = () => +$('.leitor').dataset.c, id = () => `JHN.${cap()}.${u.verso}`;
+  const cap = () => +$('.leitor').dataset.c, lv = () => $('.leitor').dataset.l, id = () => `${lv()}.${cap()}.${u.verso}`;
   const celular = matchMedia('(max-width:899px)');
   function abre(v, rola) {
     const pv = $('#pv'), p = $('#v' + v); if (!pv || !p) return;
@@ -102,19 +131,19 @@
   }
   // desenha o painel; se a aba precisa de um arquivo que ainda não veio, busca e desenha de novo
   function pinta() {
-    const pv = $('#pv'), v = u.verso, c = cap(), aba = u.aba, falta = { comentario: ['comentario'], original: ['comentario', 'grego'] }[aba]; if (!pv || !v) return;
-    pv.innerHTML = T.verso(c, v, { aba, falhou: u.falhou }); $('.pv-c', pv).scrollTop = 0; u.falhou = false;
+    const pv = $('#pv'), v = u.verso, l = lv(), c = cap(), aba = u.aba, falta = { comentario: ['comentario'], original: ['comentario', 'grego'] }[aba]; if (!pv || !v) return;
+    pv.innerHTML = T.verso(l, c, v, { aba, falhou: u.falhou }); $('.pv-c', pv).scrollTop = 0; u.falhou = false;
     if (!falta) return limpaRealce();
-    if (falta.every(N.tem)) { const k = N.comentario(c, v).k; return realca(k && N.tem('grego') ? N.grego(c, v).filter((_, i) => k[i]).flatMap(w => w.pos) : []); }
-    const mesmo = () => u.verso === v && u.aba === aba && $('.leitor') && cap() === c;
-    Promise.all(falta.concat('grego').map(N.traz)).then(() => { if (mesmo()) pinta(); }, () => { if (mesmo()) { u.falhou = true; pv.innerHTML = T.verso(c, v, { aba, falhou: true }); u.falhou = false; } });
+    if (falta.every(x => N.tem(l, x))) { const k = N.comentario(l, c, v).k; return realca(k && N.tem(l, 'grego') ? N.grego(l, c, v).filter((_, i) => k[i]).flatMap(w => w.pos) : []); }
+    const mesmo = () => u.verso === v && u.aba === aba && $('.leitor') && lv() === l && cap() === c;
+    Promise.all(falta.concat('grego').map(x => N.traz(l, x))).then(() => { if (mesmo()) pinta(); }, () => { if (mesmo()) { u.falhou = true; pv.innerHTML = T.verso(l, c, v, { aba, falhou: true }); u.falhou = false; } });
   }
   // destaca no versículo as palavras de que se está falando (na grafia de hoje, que é a ligada ao grego)
   let realcado = null;
   function limpaRealce() { if (realcado && realcado.p.isConnected) realcado.p.children[1].textContent = realcado.t; realcado = null; const x = $('.pv-x'); if (x) x.textContent = x.textContent; }
   function realca(pos) {
     limpaRealce(); if (N.e.aj.graf === '1911' || !u.verso) return;
-    const t = N.versos(cap())[u.verso - 1], h = N.realca(t, pos), p = $('#v' + u.verso), x = $('.pv-x');
+    const t = N.versos(lv(), cap())[u.verso - 1], h = N.realca(t, pos), p = $('#v' + u.verso), x = $('.pv-x');
     if (x) x.innerHTML = h; if (p && pos.length) { p.children[1].innerHTML = h; realcado = { p, t }; }
   }
   // ---------- comentário em tela cheia, no celular ----------
@@ -147,10 +176,11 @@
   // ---------- caderno ----------
   function escreve(o) { u.nota = o; jan.innerHTML = T.escrever(o); jan.showModal(); const t = $('#nx'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
   const depoisDeNota = () => { if ($('.leitor')) refaz(); else if (rota[0] === 'caderno') desenha(true); };
-  const textoCaderno = () => ['Caderno de estudo da Bíblia', '', ...N.e.notas.map(n => { const q = N.ref(n.ref), t = { nota: 'Nota', duvida: 'Dúvida', pratica: 'Na prática' }[n.tipo]; return `${n.ref ? N.nome(n.ref) + ' | ' : ''}${t} | ${N.data(n.d).toLocaleDateString('pt-BR')}\n${q && q.v ? `“${N.versos(q.c, 'hoje')[q.v - 1]}”\n` : ''}${n.x}\n`; }), ...(Object.keys(N.e.marcas).length ? ['Versículos marcados', ''] : []), ...Object.keys(N.e.marcas).map(k => { const q = N.ref(k); return `${N.nome(k)}: “${N.versos(q.c, 'hoje')[q.v - 1]}”`; })].join('\n');
+  const versiculo = q => N.versos(q.l, q.c, 'hoje')[q.v - 1];
+  const textoCaderno = () => ['Caderno de estudo da Bíblia', '', ...N.e.notas.map(n => { const q = N.ref(n.ref), t = { nota: 'Nota', duvida: 'Dúvida', pratica: 'Na prática' }[n.tipo]; return `${n.ref ? N.nome(n.ref) + ' | ' : ''}${t} | ${N.data(n.d).toLocaleDateString('pt-BR')}\n${q && q.v ? `“${versiculo(q)}”\n` : ''}${n.x}\n`; }), ...(Object.keys(N.e.marcas).length ? ['Versículos marcados', ''] : []), ...Object.keys(N.e.marcas).map(k => { const q = N.ref(k); return `${N.nome(k)}: “${versiculo(q)}”`; })].join('\n');
 
-  function guardaPratica(c) {
-    const x = $('#pr').value.trim(), ref = 'JHN.' + c, n = N.e.notas.find(k => k.tipo === 'pratica' && k.ref === ref);
+  function guardaPratica() {
+    const x = $('#pr').value.trim(), ref = `${N.codigo(rota[1])}.${rota[2]}`, n = N.e.notas.find(k => k.tipo === 'pratica' && k.ref === ref);
     if (n && x) n.x = x; else if (n) N.e.notas.splice(N.e.notas.indexOf(n), 1); else if (x) N.e.notas.push({ id: N.id(), ref, tipo: 'pratica', x, d: N.hoje(), ok: 0 });
     N.salva();
   }
@@ -168,15 +198,15 @@
     vizinho: b => { const v = u.verso + +b.dataset.d; if (!$('#v' + v)) return; abre(v); registra(); const x = $(`[data-a=vizinho][data-d="${b.dataset.d}"]`); (x && !x.disabled ? x : $('.pv-t h2')).focus({ preventScroll: true }); },
     'sai-cheio': () => history.back(),
     palavra: b => {
-      const li = b.parentNode, aberta = b.getAttribute('aria-expanded') === 'true', W = N.grego(cap(), u.verso), w = W[+b.dataset.i];
+      const li = b.parentNode, aberta = b.getAttribute('aria-expanded') === 'true', W = N.grego(lv(), cap(), u.verso), w = W[+b.dataset.i];
       document.querySelectorAll('.gr-d').forEach(x => x.remove()); document.querySelectorAll('.gr [aria-expanded=true]').forEach(x => x.setAttribute('aria-expanded', 'false'));
-      if (aberta) { const k = N.comentario(cap(), u.verso).k || {}; return realca(W.filter((_, i) => k[i]).flatMap(x => x.pos)); }
-      b.setAttribute('aria-expanded', 'true'); li.insertAdjacentHTML('beforeend', T.palavraGrega(w)); realca(w.pos);
+      if (aberta) { const k = N.comentario(lv(), cap(), u.verso).k || {}; return realca(W.filter((_, i) => k[i]).flatMap(x => x.pos)); }
+      b.setAttribute('aria-expanded', 'true'); li.insertAdjacentHTML('beforeend', T.palavraGrega(lv(), w)); realca(w.pos);
       const r = li.getBoundingClientRect(), q = $('.pv-c').getBoundingClientRect(); if (r.bottom > q.bottom) $('.pv-c').scrollBy({ top: Math.min(r.bottom - q.bottom + 8, r.top - q.top), behavior: 'smooth' });
     },
     marcar: () => { const k = id(); if (N.e.marcas[k]) delete N.e.marcas[k]; else N.e.marcas[k] = N.hoje(); N.salva(); refaz(); $('[data-a=marcar]').focus(); },
     anotar: () => escreve({ ref: id(), tipo: 'nota' }), duvida: () => escreve({ ref: id(), tipo: 'duvida' }), 'nova-nota': () => escreve({ ref: null, tipo: 'nota' }),
-    copiar: () => copia(`“${N.versos(cap())[u.verso - 1]}”\nJoão ${cap()}:${u.verso} (Almeida Revista e Corrigida, 1911)`, `João ${cap()}:${u.verso} copiado`),
+    copiar: () => copia(`“${N.versos(lv(), cap())[u.verso - 1]}”\n${N.nome(id())} (Almeida Revista e Corrigida, 1911)`, `${N.nome(id())} copiado`),
     cancela: () => jan.close(),
     'guarda-nota': () => {
       const x = $('#nx').value.trim(), o = u.nota; if (!x) { $('#nx').focus(); return; }
@@ -196,7 +226,7 @@
     escolher: b => {
       const o = b.dataset.o;
       if (rota[0] === 'revisao') { const v = u.rev; if (v.esc != null) return; const k = N.cartao(v.fila[v.i]), ok = o === k.certa; v.esc = o; if (ok) v.certos++; v.volta = N.responde(k.id, ok).p; }
-      else { const p = u.per; if (p.esc != null) return; p.esc = o; N.e.licao.r[p.i] = N.licao(p.c).q[p.i][3].indexOf(o); N.salva(); }
+      else { const p = u.per; if (p.esc != null) return; p.esc = o; N.e.licao.r[p.i] = N.licao(p.l, p.c).q[p.i][3].indexOf(o); N.salva(); }
       desenha(true); const bt = $('[data-a=avancar]'); bt.focus({ preventScroll: true });
       const c = bt.getBoundingClientRect(); if (c.bottom > innerHeight) bt.scrollIntoView({ block: 'end', behavior: 'smooth' });
     },
@@ -204,14 +234,15 @@
       if (rota[0] === 'revisao') { const v = u.rev; v.i++; v.esc = null; if (v.i >= v.fila.length) { N.e.dias[N.hoje()] = 1; N.salva(); } desenha(); }
       else {
         const p = u.per; if (p.i < 2) { p.i++; p.esc = null; desenha(); }
-        else { const c = p.c, r = N.e.licao.r.slice(0, 3); N.e.licao = null; u.per = null; N.termina(c, r); u.novo = c; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); history.replaceState(history.state, '', `#/licao/${c}/pratica`); rota = le(); desenha(); }
+        else { const { l, c } = p, r = N.e.licao.r.slice(0, 3); N.e.licao = null; u.per = null; N.termina(l, c, r); u.novo = `${l}.${c}`; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); history.replaceState(history.state, '', caminho('licao', l, c, 'pratica')); rota = le(); desenha(); }
       }
       scrollTo(0, 0); const h = $('h1', alvo); if (h) h.focus({ preventScroll: true });
     },
-    'mais-revisao': () => { u.rev = nova(); desenha(); scrollTo(0, 0); },
+    'mais-revisao': () => { u.rev = null; pos[aqui] = 0; entra(); }, // o resto da fila pode ser de outro livro
     'guarda-pratica': b => {
-      guardaPratica(+b.dataset.c); if ($('#pr').value.trim()) avisa('Guardado no caderno'); vai(b.dataset.ir || '#/hoje');
+      guardaPratica(); if ($('#pr').value.trim()) avisa('Guardado no caderno'); vai(b.dataset.ir || '#/hoje');
     },
+    'tenta-de-novo': () => entra(),
     baixar: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(N.e, null, 1)], { type: 'application/json' })); a.download = `lampada-copia-${N.hoje()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisa('Cópia baixada'); },
     recomecar: () => { jan.innerHTML = T.confirma('Apagar tudo?', 'Lições feitas, cartões, marcações e anotações somem deste aparelho. Não dá para desfazer.', 'Apagar tudo', 'recomecar-sim'); jan.showModal(); },
     'recomecar-sim': () => { jan.close(); N.recomeca(); tema(); vai('#/hoje'); avisa('Tudo apagado'); },
@@ -237,8 +268,8 @@
   });
   document.addEventListener('change', async ev => {
     const x = ev.target;
-    if (x.id === 'pr') guardaPratica(+rota[1]);
-    if (x.dataset.m === 'capitulo') vai('#/biblia/' + x.value);
+    if (x.id === 'pr') guardaPratica();
+    if (x.dataset.m === 'capitulo') vai(x.value);
     if (x.type === 'radio') { N.e.aj[x.name] = x.name === 'tam' ? +x.value : x.value; N.salva(); tema(); desenha(true); const n = $(`input[name=${x.name}]:checked`); if (n) n.focus({ preventScroll: true }); }
     if (x.dataset.m === 'restaurar' && x.files[0]) {
       let b; try { b = JSON.parse(await x.files[0].text()); } catch (er) { b = null; }
@@ -247,11 +278,13 @@
       const antes = N.e; N.e = N.limpa(b); N.salva(); tema(); desenha(true); avisa('Cópia restaurada', 'Desfazer', () => { N.e = antes; N.salva(); tema(); desenha(true); });
     }
   });
-  addEventListener('storage', ev => { if (ev.key === 'lampada:v1' && ev.newValue) { N.carrega(); tema(); if (!jan.open && !['licao', 'revisao'].includes(rota[0])) desenha(true); } });
+  addEventListener('storage', ev => { if (ev.key === 'lampada:v1' && ev.newValue) { N.carrega(); tema(); if (!jan.open && !['licao', 'revisao'].includes(rota[0])) { if (precisa(rota).every(l => N.tem(l, 'base'))) desenha(true); else entra(); } } });
   addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); u.instalar = ev; if (rota[0] === 'ajustes') desenha(true); });
   // deixou aberto de um dia para o outro: atualiza ao voltar
   let dia = N.hoje(); document.addEventListener('visibilitychange', () => { if (!document.hidden && dia !== N.hoje()) { dia = N.hoje(); if (rota[0] === undefined || rota[0] === 'hoje') desenha(true); } });
 
   entra(true);
+  // deixa o livro em estudo pronto, para a lição abrir na hora
+  setTimeout(() => { const l = N.atual(); if (!N.tem(l, 'base')) N.traz(l, 'base').catch(() => {}); }, 900);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();

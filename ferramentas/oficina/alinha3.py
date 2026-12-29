@@ -2,11 +2,12 @@
 import json,re,sys,unicodedata
 from collections import defaultdict,Counter
 sys.path.insert(0,'/home/claude/oficina')
+from livro import *
 from alinha import toks,H
-TR=json.load(open('/home/claude/oficina/joao_tr.json')); A={k:{int(i):js for i,js in v.items()} for k,v in json.load(open('/home/claude/oficina/joao_alinha1.json')).items()}
+TR=json.load(open(O+NOME+'_tr.json')); A={k:{int(i):js for i,js in v.items()} for k,v in json.load(open(O+NOME+'_alinha1.json')).items()}
 so=lambda s: ''.join(c for c in unicodedata.normalize('NFD',s.lower()) if 'α'<=c<='ω').replace('ς','σ')
 ruim=[]
-for l in open('/home/claude/oficina/fix_al.txt',encoding='utf-8'):
+for l in open(O+f'fix_al_{NOME}.txt',encoding='utf-8'):
     if not l.strip(): continue
     k,resto=l.strip().split(' ',1); t=[x.lower() for x,_ in toks(H[k])]; W=TR[k]; L=A[k]
     for par in resto.split('; '):
@@ -65,7 +66,7 @@ for k,W in TR.items():
             ant=j
         linha.append([w['g'],le(w['g']) if not w['g'][0].isupper() else le(w['g']).capitalize(),s,w['s'],w['m']])
     out[k]=linha
-json.dump(out,open('/home/claude/oficina/joao_grego.json','w'),ensure_ascii=False)
+json.dump(out,open(O+NOME+'_grego.json','w'),ensure_ascii=False)
 tot=sum(map(len,out.values())); sem=sum(1 for v in out.values() for x in v if not x[2]); print('palavras',tot,'sem par',sem,'dessas artigo:',sum(1 for v in out.values() for x in v if not x[2] and x[3]==3588))
-for k in ('1:14','3:16','5:3','9:18','16:7','19:34'): print(k,' | '.join(f"{a} {b} {c or '—'}" for a,b,c,_,_ in out[k]))
+for k in ('1:14','3:16','5:3'): print(k,' | '.join(f"{a} {b} {c or '—'}" for a,b,c,_,_ in out[k]))
 c=Counter((x[3],x[0]) for v in out.values() for x in v if not x[2] and x[3]!=3588); print('sem par, por palavra:',[(b,n) for (a,b),n in c.most_common(45)])

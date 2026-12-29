@@ -1,6 +1,6 @@
 # confere cada palavra hebraica: existe no dicionário (TBESH) e está mesmo no versículo indicado (Open Scriptures Hebrew Bible)
 import re,sys
-A=dict(GEN='Gen',EXO='Exod',LEV='Lev',NUM='Num',DEU='Deut',JOS='Josh',JDG='Judg',NEH='Neh',JOB='Job',PSA='Ps',PRO='Prov',ECC='Eccl',ISA='Isa',JER='Jer',EZK='Ezek',DAN='Dan',HOS='Hos',JOL='Joel',AMO='Amos',MIC='Mic',HAB='Hab',ZEC='Zech',MAL='Mal'); A['1SA']='1Sam';A['2SA']='2Sam';A['1KI']='1Kgs';A['2KI']='2Kgs'
+A=dict(GEN='Gen',EXO='Exod',LEV='Lev',NUM='Num',DEU='Deut',JOS='Josh',JDG='Judg',NEH='Neh',JOB='Job',PSA='Ps',PRO='Prov',ECC='Eccl',ISA='Isa',JER='Jer',EZK='Ezek',DAN='Dan',HOS='Hos',JOL='Joel',AMO='Amos',MIC='Mic',HAB='Hab',ZEC='Zech',MAL='Mal'); A['1SA']='1Sam';A['2SA']='2Sam';A['1KI']='1Kgs';A['2KI']='2Kgs';A['JON']='Jonah';A['RUT']='Ruth'
 T={}
 for l in open('/home/claude/fontes/orig/tbesh.txt',encoding='utf-8'):
     p=l.split('\t'); m=re.match(r'H0*(\d+)([A-Za-z]?)$',p[0])

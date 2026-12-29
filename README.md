@@ -2,7 +2,14 @@
 
 Plataforma de estudo da Bíblia pela Almeida Revista e Corrigida. Um capítulo por dia, em quatro passos: contexto, leitura, perguntas e prática. Os versículos voltam na revisão em 1, 3, 7, 16 e 35 dias.
 
-Esta versão traz o Evangelho de João completo: 879 versículos, 21 lições, 63 perguntas, 84 cartões, 140 palavras antigas explicadas, comentário dos 879 versículos e o texto grego palavra por palavra.
+Livros prontos, na ordem da trilha:
+
+| Livro | Versículos | Lições | Perguntas | Cartões |
+| --- | --- | --- | --- | --- |
+| Mateus | 1.071 | 28 | 84 | 112 |
+| João | 879 | 21 | 63 | 84 |
+
+Cada versículo tem comentário e o texto grego palavra por palavra. O glossário explica 316 palavras antigas. Os próximos são Marcos e Lucas.
 
 ## Como abrir
 
@@ -23,7 +30,7 @@ Abra o endereço no celular e use a opção de adicionar à tela inicial. Depois
 
 A ARC vendida hoje pertence à Sociedade Bíblica do Brasil, e a Corrigida Fiel, à Sociedade Bíblica Trinitariana. Nenhuma das duas pode ser copiada para um repositório público sem licença. Cada versículo tem um botão que abre o mesmo trecho na ARC atual.
 
-Na cópia digital de 1911 foram encontrados 14 erros de digitação em João. Estão corrigidos e listados no app, em Ajustes, Sobre o texto.
+Na cópia digital de 1911 foram encontrados erros de digitação: 5 em Mateus e 14 em João. Estão corrigidos e listados no app, em Ajustes, Sobre o texto.
 
 ### Conferência
 
@@ -31,21 +38,21 @@ Na cópia digital de 1911 foram encontrados 14 erros de digitação em João. Es
 node ferramentas/conferir.mjs
 ```
 
-O programa refaz os 879 versículos a partir do original de 1911, usando só a tabela `ferramentas/grafia.json`, e compara com o texto do app. Depois procura no texto, letra por letra, cada citação das lições, das perguntas e dos cartões. Qualquer diferença aparece na tela. Rode sempre que mudar algo em `dados/`.
+O programa refaz cada versículo a partir do original de 1911, usando só a tabela do livro em `ferramentas/grafia/`, e compara com o texto do app. Depois procura no texto, letra por letra, cada citação das lições, das perguntas e dos cartões. Qualquer diferença aparece na tela. Rode sempre que mudar algo em `dados/`.
 
 Contexto, títulos dos trechos, explicações, comentário, perguntas e definições não são Bíblia. Foram escritos para o app.
 
 ## Comentário e texto original
 
-Ao tocar num versículo aparecem três abas: **Explicação**, **Comentário** e **Original**. No Original cada palavra grega vem com a leitura e a palavra que corresponde na Almeida; tocando nela, aparecem o sentido e os outros lugares de João em que ela está.
+Ao tocar num versículo aparecem três abas: **Explicação**, **Comentário** e **Original**. No Original cada palavra grega vem com a leitura e a palavra que corresponde na Almeida; tocando nela, aparecem o sentido e os outros lugares do livro em que ela está.
 
-O texto do comentário fica em `fonte/joao/01.txt` até `21.txt`, um arquivo por capítulo, em texto simples. Para mudar alguma coisa, edite ali e rode:
+O texto do comentário fica em `fonte/mateus/` e `fonte/joao/`, um arquivo por capítulo, em texto simples. Para mudar alguma coisa, edite ali e rode:
 
 ```
-node ferramentas/comentario.mjs
+node ferramentas/comentario.mjs --livro mateus
 ```
 
-O programa grava `dados/joao-comentario.js` e recusa o que não confere: palavra grega que não está no versículo, palavra hebraica fora da lista conferida, frase entre “ ” que não está na Bíblia, referência que não existe. O jeito de escrever está em `fonte/LEIA-ME.md`.
+O programa grava `dados/mateus-comentario.js` e recusa o que não confere: palavra grega que não está no versículo, palavra hebraica fora da lista conferida, frase entre “ ” que não está na Bíblia, referência que não existe. O jeito de escrever está em `fonte/LEIA-ME.md`.
 
 O comentário foi escrito com ajuda de inteligência artificial. As palavras originais e as citações foram conferidas por programa; a interpretação, não. Onde as igrejas pensam diferente, ele mostra os lados.
 
@@ -53,17 +60,19 @@ O comentário foi escrito com ajuda de inteligência artificial. As palavras ori
 
 | Pasta | O que tem |
 | --- | --- |
-| `dados/` | texto de João, lições, glossário, linha do tempo, comentário e grego |
+| `dados/` | de cada livro: texto, lições, desenhos, comentário e grego. De todos: lista de livros, glossário e linha do tempo |
 | `fonte/` | comentário em texto simples, dicionário grego em português, palavras hebraicas e passagens de 1911 citadas |
 | `js/nucleo.js` | progresso, datas e revisão |
 | `js/telas.js` | o que aparece em cada tela |
 | `js/app.js` | troca de telas e toques |
-| `js/cenas.js` | desenhos em azulejo |
+| `js/cenas.js` | peças dos desenhos, ícones e o painel de cada livro |
 | `css/app.css` | aparência |
-| `ferramentas/` | conferidor, montador do comentário e tabela de grafia |
-| `ferramentas/oficina/` | programas que prepararam o grego e as referências, para usar nos próximos livros |
+| `ferramentas/` | conferidor, montador do comentário, lista de livros (`livros.mjs`) e tabelas de grafia |
+| `ferramentas/oficina/` | programas que prepararam o texto, o grego e as referências, para usar nos próximos livros |
 
 Progresso e caderno ficam só no aparelho de quem usa. Nada é enviado para lugar nenhum.
+
+O app abre só com o necessário e busca cada livro quando ele é aberto. Depois da primeira visita tudo fica guardado para usar sem internet.
 
 ## Fontes
 

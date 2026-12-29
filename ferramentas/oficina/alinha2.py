@@ -1,9 +1,10 @@
 import json,re,difflib,sys
 from collections import Counter,defaultdict
 sys.path.insert(0,'/home/claude/oficina')
+from livro import *
 from alinha import *
 T={k:toks(H[k]) for k in H}
-ks=list(H)+[k for k in NT if k in P and not k.startswith('JHN')]
+ks=list(H)+[k for k in NT if k in P and not k.startswith(COD)]
 Gt=[[gk(w) for w in (TR[k] if k in TR else NT[k])] for k in ks]; Pt=[[raiz(x) for x,_ in (T[k] if k in T else toks(P[k]))] for k in ks]
 F=[{tuple(map(int,z.split('-'))) for z in l.split()} for l in open('/tmp/al/fwd')]; R=[{tuple(map(int,z.split('-'))) for z in l.split()} for l in open('/tmp/al/rev')]
 lex=defaultdict(Counter); cp=Counter()
@@ -16,7 +17,7 @@ def forca(w,p): # 0 a 1: quanto esta palavra em português combina com esta pala
     s=str(w['s']); q=raiz(p); f=lex[s][q]/max(1,tot.get(s,0)) if s in lex else 0; c=lex[s][q] if s in lex else 0
     es=max([sim(norm(x),norm(p)) for x in re.findall(r'\w+',w.get('es') or '')] or [0])
     return max(min(1,f*3)*(c>=3), .9 if es>.74 and len(p)>2 else 0, min(.6,c/12))
-base=json.load(open('/home/claude/oficina/joao_alinha0.json')); fim={}; duv=[]
+base=json.load(open(O+NOME+'_alinha0.json')); fim={}; duv=[]
 for k in H:
     W=TR[k]; t=T[k]; A=[tuple(x) for x in base[k]]; n,m=len(W),len(t); por=defaultdict(list)
     for i,j in A: por[j].append(i)
@@ -36,7 +37,7 @@ for k in H:
         nucleo=[j for j in js if t[j][0].lower() not in PEQ] or js
         for j in nucleo:
             if forca(W[i],t[j][0])<.12 and t[j][0].lower() not in PEQ: duv.append((k,W[i]['g'],W[i].get('es',''),t[j][0]))
-json.dump(fim,open('/home/claude/oficina/joao_alinha1.json','w'))
+json.dump(fim,open(O+NOME+'_alinha1.json','w'))
 semlig=Counter(); 
 for k in H:
     for i,w in enumerate(TR[k]):
@@ -44,5 +45,5 @@ for k in H:
 sobra=[(k,t[0]) for k in H for j,t in enumerate(T[k]) if not any(j in js for js in fim[k].values())]
 print('duvidosos',len(duv),'| gregas sem par',sum(semlig.values()),'| palavras da Almeida sem par',len(sobra))
 print('sem par mais comuns:',semlig.most_common(25))
-json.dump(duv,open('/home/claude/oficina/duv.json','w'),ensure_ascii=False)
-c=Counter((g,p) for _,g,_,p in duv); print(len(c)); print(' · '.join(f"{k} {g}({e})={p}" for k,g,e,p in duv[:60]))
+json.dump(duv,open(O+NOME+'_duv.json','w'),ensure_ascii=False)
+c=Counter((g,p) for _,g,_,p in duv); print(len(c))

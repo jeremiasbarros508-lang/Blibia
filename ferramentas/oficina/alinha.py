@@ -1,9 +1,13 @@
 import re,json,unicodedata,subprocess,os,sys
 from collections import Counter,defaultdict
 import snowballstemmer
+import sys
+sys.path.insert(0,'/home/claude/oficina')
+from livro import *
 sys.path.insert(0,'/home/claude/oficina')
 ST=snowballstemmer.stemmer('portuguese')
 AC={'αγαλλιασθηναι':'ἀγαλλιασθῆναι','ανεπεσον':'ἀνέπεσον','αρραφοσ':'ἄρραφος','δαβιδ':'Δαβίδ','διηγειρετο':'διηγείρετο','εικοσιπεντε':'εἰκοσιπέντε','επαυτοφωρω':'ἐπαυτοφώρῳ','επεσον':'ἔπεσον','ερευνατε':'ἐρευνᾶτε','ερευνησον':'ἐρεύνησον','εταρασσεν':'ἐτάρασσεν','καπερναουμ':'Καπερναούμ','μωσεωσ':'Μωσέως','μωση':'Μωσῇ','μωσησ':'Μωσῆς','οψει':'ὄψει','παραληψομαι':'παραλήψομαι','πεντηκοντατριων':'πεντηκοντατριῶν','ποιωμεν':'ποιῶμεν','προσποιουμενοσ':'προσποιούμενος','σαμαρειται':'Σαμαρεῖται','σαμαρειταισ':'Σαμαρείταις','σαμαρειτησ':'Σαμαρείτης','σαμαρειτιδοσ':'Σαμαρείτιδος','σαμαρειτισ':'Σαμαρεῖτις','σαμαρειτων':'Σαμαρειτῶν','τεσσαρακοντα':'τεσσαράκοντα','τετηρηκασιν':'τετηρήκασιν','χθεσ':'χθές','ωκοδομηθη':'ᾠκοδομήθη'}
+AC.update({'αραγε':'ἄραγε','ασα':'Ἀσά','αφοριει':'ἀφοριεῖ','αχειμ':'Ἀχείμ','βαρ':'Βάρ','βαττολογησητε':'βαττολογήσητε','βοοζ':'Βοόζ','γεθσημανη':'Γεθσημανῆ','δανεισασθαι':'δανείσασθαι','ειργασατο':'εἰργάσατο','εισελθετε':'εἰσέλθετε','εκατονταρχω':'ἑκατοντάρχῳ','εκδοσεται':'ἐκδόσεται','εκπληττεσθαι':'ἐκπλήττεσθαι','ελιακειμ':'Ἐλιακείμ','εννατην':'ἐννάτην','εννατησ':'ἐννάτης','εννενηκονταεννεα':'ἐννενηκονταεννέα','εξεδοτο':'ἐξέδοτο','εξηλθετε':'ἐξήλθετε','επεκαθισαν':'ἐπεκάθισαν','ερραπισαν':'ἐρράπισαν','ηλθετε':'ἤλθετε','ιδεα':'ἰδέα','κακεινοισ':'κἀκείνοις','κανανιτησ':'Κανανίτης','καταναθεματιζειν':'καταναθεματίζειν','λαμα':'λαμά','ληψονται':'λήψονται','μαμμωνα':'μαμμωνᾷ','ματθαιον':'Ματθαῖον','ματθαιοσ':'Ματθαῖος','μηγε':'μήγε','νεφθαλειμ':'Νεφθαλείμ','παρελθετω':'παρελθέτω','πραοσ':'πρᾷος','προεφητευσαμεν':'προεφητεύσαμεν','προεφητευσαν':'προεφήτευσαν','σολομωντα':'Σολομῶντα','σπειραντι':'σπείραντι','ταμιειον':'ταμιεῖον','τετραρχησ':'τετράρχης','ωβηδ':'Ὠβήδ'})
 sa=lambda s: ''.join(c for c in unicodedata.normalize('NFD',s) if not unicodedata.combining(c))
 def norm(w): # grafia de 1911 e de hoje caem na mesma forma
     w=sa(w.lower()).replace('’','')
@@ -12,7 +16,7 @@ def norm(w): # grafia de 1911 e de hoje caem na mesma forma
     return w
 def toks(t): # devolve [(texto, colado_ao_anterior)]
     r=[]
-    for p in t.split():
+    for p in t.replace('—',' ').split():
         p=re.sub(r'^[^\w]+|[^\w]+$','',p)
         if not p: continue
         q=re.match(r"^([dnmltDNMLT]’|[dD]’)(\w.*)$",p); ini=[q[1],q[2]] if q else [p]
@@ -29,13 +33,13 @@ X=open('/home/claude/fontes/por-arc1911.usfx.xml',encoding='utf-8').read(); X=re
 P={}
 for b in re.finditer(r'<book id="(\w+)".*?</book>',X,re.S):
     for m in re.finditer(r'<v id="(\d+)" bcv="([^"]+)" ?/>(.*?)<ve ?/>',b[0],re.S): P[m[2]]=re.sub(r'\s+',' ',re.sub(r'<[^>]+>','',m[3])).strip()
-NT=json.load(open('/home/claude/oficina/nt_grego.json')); TR=json.load(open('/home/claude/oficina/joao_tr.json')); H=json.load(open('/home/claude/oficina/joao_hoje.json'))
+NT=json.load(open('/home/claude/oficina/nt_grego.json')); TR=json.load(open(O+NOME+'_tr.json')); H=json.load(open(O+NOME+'_hoje.json'))
 for v in TR.values():
     for x in v:
         if x['g'] in AC: x['g']=AC[x['g']]
-json.dump(TR,open('/home/claude/oficina/joao_tr.json','w'),ensure_ascii=False)
+json.dump(TR,open(O+NOME+'_tr.json','w'),ensure_ascii=False)
 if __name__=='__main__':
-    pares=[('J',k,TR[k],toks(H[k])) for k in H]+[('N',k,NT[k],toks(P[k])) for k in NT if k in P and not k.startswith('JHN')]
+    pares=[('J',k,TR[k],toks(H[k])) for k in H]+[('N',k,NT[k],toks(P[k])) for k in NT if k in P and not k.startswith(COD)]
     print('pares',len(pares)); os.makedirs('/tmp/al',exist_ok=True)
     with open('/tmp/al/g','w') as g, open('/tmp/al/p','w') as p:
         for _,_,a,b in pares: g.write(' '.join(gk(w) for w in a)+'\n'); p.write(' '.join(raiz(x) for x,_ in b)+'\n')
@@ -55,8 +59,8 @@ if __name__=='__main__':
         for q in sorted(uni):
             if q not in A and all(x!=q[0] for x,_ in A) and all(y!=q[1] for _,y in A): A.add(q)
         out[k]=sorted(A)
-    json.dump(out,open('/home/claude/oficina/joao_alinha0.json','w'))
+    json.dump(out,open(O+NOME+'_alinha0.json','w'))
     tot=sum(len(TR[k]) for k in H); lig=sum(len({i for i,_ in out[k]}) for k in H); print('palavras gregas',tot,'ligadas',lig)
-    for k in ('1:14','4:7','11:35','20:16'):
+    for k in ('1:18','4:7'):
         t=toks(H[k]); d=defaultdict(list); [d[i].append(t[j][0]) for i,j in out[k]]
         print(k,' | '.join(f"{w['g']}={' '.join(d[i]) or '-'}" for i,w in enumerate(TR[k])))

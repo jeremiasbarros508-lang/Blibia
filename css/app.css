@@ -1,7 +1,7 @@
 @font-face{font-family:Literata;src:url(../fontes/literata-latin.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(../fontes/hanken-grotesk-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
-:root{
+:root{ --versao: 3;
   --azul:#1B3FA0;--noite:#112A70;--medio:#5E82D6;--amarelo:#F7C03A;--sobre:#DCE6FB;
   --papel:#FFFFFF;--claro:#E4ECFC;--linha:#DCE6FB;--borda:#8FA5DE;--tinta:#1A2340;--cinza:#4A5578;--titulo:#112A70;--link:#1B3FA0;--campo:#FFFFFF;
   --marca:#FBE2A0;--erro:#8A1C4A;--erro-f:#FBE6EE;--forte:#1B3FA0;--forte-t:#FFFFFF;--trilho:#F4F7FE;--ativo:#1B3FA0;
@@ -132,7 +132,8 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid var(--borda);border-rad
 @media (prefers-reduced-motion:no-preference){.cai{animation:cai .7s cubic-bezier(.2,.9,.3,1.15) both}}@keyframes cai{from{opacity:0;translate:0 -60px}}
 
 /* trilha */
-.grade{margin:-22px -20px 0;background:var(--azul)}.grade>div{position:relative}.grade ol{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(7,1fr)}
+.grade{margin:-22px -20px 0;background:var(--azul)}.grade>div{position:relative}.grade ol{position:absolute;inset:0;display:grid;grid-template:repeat(var(--l,3),1fr)/repeat(7,1fr)}
+.livros{display:flex;flex-wrap:wrap;gap:8px}.livros a{flex:1 1 130px;max-width:240px;min-height:52px;padding:7px 14px;display:flex;flex-direction:column;justify-content:center;border-radius:4px;background:var(--claro);color:var(--link);text-decoration:none;font-size:14px;line-height:18px}.livros b{font:600 18px/22px var(--serif)}.livros [aria-current]{background:var(--forte);color:var(--forte-t)}
 .grade a{height:100%;display:flex;align-items:center;justify-content:center;color:#FFF;font:600 20px/1 var(--serif);text-decoration:none}.grade li{min-width:0}.grade a.ok span,.grade a.ag span{opacity:0}.grade a:hover{box-shadow:inset 0 0 0 4px var(--amarelo)}
 .lic a{align-items:center;padding:12px 0;font-size:16px;line-height:22px}.lic a>span:nth-child(2){flex:1}.num{width:28px;font:600 18px/22px var(--serif);color:var(--link)}.lic .ag{background:var(--claro);margin:0 -12px;padding:0 12px;border-radius:4px}.lic .dim svg{color:var(--link)}
 .depois h2,.aj h2,.aj legend,.prosa h2,.dicas h2{font-size:18px;font-weight:700;line-height:24px;color:var(--titulo)}
@@ -179,7 +180,7 @@ dialog form{display:flex;flex-direction:column;gap:12px}dialog h2{font:600 22px/
   .pv-vazio{padding:28px 26px;line-height:25px;color:var(--cinza)}.pv-t{padding:18px 12px 0 26px}.pv-c{padding:2px 26px 18px;font-size:16px;line-height:24px}.pv-c h3{font-size:16px}.pv-a{padding:10px 26px 8px}.pv-b{gap:6px;padding:12px 26px 20px}.pv-b button{font-size:14px}
   .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 64px)}.q .faixa{display:none}.q-c{padding:40px}.q-c .g{font-size:46px;line-height:56px}.q-c .m{font-size:34px;line-height:44px}.q-c .p{font-size:27px;line-height:39px}.q-r{align-self:center;padding:40px;max-width:620px;width:100%}.q-r h1{font-size:25px;line-height:32px}
   .fim{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);min-height:calc(100vh - 64px)}.fim .capa-t{padding:30px 40px}.fim-t{padding:36px 40px}
-  .grade{margin:-32px -40px 0;padding:0 40px 36px}.grade>div{max-width:min(100%,calc(56vh*7/3))}.grade a{font-size:28px}.lic{columns:2;column-gap:48px}.lic li{break-inside:avoid}.linhas.lic li+li{border-top:0}.lic li{border-bottom:1px solid var(--linha)}.lic .ag{border-bottom-color:transparent}
+  .grade{margin:-32px -40px 0;padding:0 40px 36px}.grade>div{max-width:min(100%,calc(56vh*7/var(--l,3)))}.grade a{font-size:28px}.lic{columns:2;column-gap:48px}.lic li{break-inside:avoid}.linhas.lic li+li{border-top:0}.lic li{border-bottom:1px solid var(--linha)}.lic .ag{border-bottom-color:transparent}
   .depois ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 48px}
 }
 @media (min-width:900px) and (max-width:1180px){.hoje,.ctx,.fim{grid-template-columns:1fr;min-height:0}.ctx-c .cena{position:static}.leitor,.com-verso .leitor{grid-template-columns:minmax(0,1fr) 320px}.pv-t{padding-left:18px}.pv-a,.pv-c,.pv-b{padding-left:18px;padding-right:18px}.pv-a{gap:6px}.pv-a button{font-size:14px}.lic{columns:1}}

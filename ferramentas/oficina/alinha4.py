@@ -2,9 +2,11 @@
 import json,re,sys
 from collections import defaultdict,Counter
 sys.path.insert(0,'/home/claude/oficina')
+from livro import *
 exec(open('/home/claude/oficina/alinha3.py',encoding='utf-8').read().split("out={}")[0])   # reaproveita: TR, A corrigido, le(), toks, H
+from alinha import raiz
 TRAV=set()
-for l in open('/home/claude/oficina/fix_al.txt',encoding='utf-8'):
+for l in open(O+f'fix_al_{NOME}.txt',encoding='utf-8'):
     if l.strip(): 
         k,resto=l.strip().split(' ',1)
         for par in resto.split('; '):
@@ -90,10 +92,26 @@ for k,W in TR.items():
         else:
             for j in range(len(t)-1):
                 if t[j]=='em' and t[j+1]=='verdade': dono[j]=dono[j+1]=am[0]
+    for j in range(len(t)-1): # d’Abraão, bem-aventurados
+        if j not in dono and j+1 in dono and col[j+1] and (t[j]=='d’' or t[j]=='bem'): dono[j]=dono[j+1]
+    # palavra repetida (nomes da genealogia, verbo igual): a primeira com a primeira, a segunda com a segunda
+    grupos=defaultdict(list)
+    for i,w in enumerate(W):
+        if w['s'] not in OK and (k,i) not in TRAV: grupos[w['s']].append(i)
+    for st,ix in grupos.items():
+        if len(ix)<2: continue
+        pt=Counter(raiz(t[j]) for j,i in dono.items() if i in ix and t[j] not in PQ)
+        if not pt: continue
+        r=pt.most_common(1)[0][0]; js=[j for j in range(len(t)) if raiz(t[j])==r]
+        if len(js)!=len(ix): continue
+        for j in [j for j,i in dono.items() if i in ix and raiz(t[j])!=r and t[j] not in PQ]: del dono[j]
+        for j,i in zip(js,ix): dono[j]=i
+        for j in range(len(t)-2,-1,-1):
+            if dono.get(j) in ix and t[j] in PQ and j+1 in dono and not col[j+1]: dono[j]=dono[j+1] if dono[j+1] in ix else dono[j]
     L.clear()
     for j,i in sorted(dono.items()): L.setdefault(i,[]).append(j)
-json.dump({k:{str(i):js for i,js in L.items()} for k,L in A.items()},open('/home/claude/oficina/joao_ligas.json','w'))
+json.dump({k:{str(i):js for i,js in L.items()} for k,L in A.items()},open(O+NOME+'_ligas.json','w'))
 print('tiradas',sum(tira.values()),'religadas',sum(poe.values()))
 exec("out={}"+open('/home/claude/oficina/alinha3.py',encoding='utf-8').read().split("out={}")[1])
 solto=[(k,x) for k in H for j,(x,_) in enumerate(toks(H[k])) if not any(j in js for js in A[k].values())]
-json.dump(solto,open('/home/claude/oficina/solto.json','w'),ensure_ascii=False); cs=Counter(x.lower() for _,x in solto); print('soltas',len(solto),cs.most_common(40))
+json.dump(solto,open(O+NOME+'_solto.json','w'),ensure_ascii=False); cs=Counter(x.lower() for _,x in solto); print('soltas',len(solto),cs.most_common(40))
