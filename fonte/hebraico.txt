@@ -1,0 +1,114 @@
+# Palavras hebraicas conferidas, para usar no comentário: leitura | escrita | número de Strong | sentido | onde está
+# Escrita e número: STEP Bible (TBESH), CC BY 4.0. Presença no versículo conferida na Open Scriptures Hebrew Bible.
+davár | דָּבָר | H1697 | palavra | PSA.33.6
+reshít | רֵאשִׁית | H7225 | princípio | GEN.1.1
+hokhmá | חׇכְמָה | H2451 | sabedoria | PRO.8.12
+hayím | חַיִּים | H2416 | vida, vivo | DEU.30.15
+or | אוֹר | H216 | luz | GEN.1.3
+hóshekh | חֹשֶׁךְ | H2822 | trevas | GEN.1.2
+shakán | שָׁכַן | H7931 | habitar, morar | EXO.25.8
+mishkán | מִשְׁכָּן | H4908 | tabernáculo, morada | EXO.25.9
+óhel | אֹהֶל | H168 | tenda | EXO.40.34
+kavód | כָּבוֹד | H3519 | glória, peso | EXO.40.34
+hésed | חֶסֶד | H2617 | bondade fiel | EXO.34.6
+emét | אֱמֶת | H571 | verdade, firmeza | EXO.34.6
+torá | תּוֹרָה | H8451 | lei, instrução | DEU.31.9
+yahíd | יָחִיד | H3173 | único | GEN.22.2
+mashíah | מָשִׁיחַ | H4899 | ungido | PSA.2.2
+naví | נָבִיא | H5030 | profeta | DEU.18.15
+sé | שֶׂה | H7716 | cordeiro, cabrito | ISA.53.7
+kéves | כֶּבֶשׂ | H3532 | cordeiro | EXO.29.39
+pésah | פֶּסַח | H6453 | Páscoa | EXO.12.11
+rúah | רוּחַ | H7307 | vento, sopro, espírito | EZK.37.9
+amén | אָמֵן | H543 | amém, é verdade | DEU.27.15
+shabát | שַׁבָּת | H7676 | sábado | EXO.20.8
+éved | עֶבֶד | H5650 | servo | ISA.52.13
+yehoshúa | יְהוֹשׁוּעַ | H3091 | Josué, “o SENHOR salva” | NUM.13.16
+nahásh | נָחָשׁ | H5175 | serpente | NUM.21.9
+nes | נֵס | H5251 | haste, bandeira | NUM.21.9
+máyim | מַיִם | H4325 | água, águas | JER.2.13
+beér | בְּאֵר | H875 | poço | GEN.29.2
+man | מָן | H4478 | maná | EXO.16.15
+léhem | לֶחֶם | H3899 | pão | EXO.16.4
+hayá | הָיָה | H1961 | ser | EXO.3.14
+aní | אֲנִי | H589 | eu | ISA.43.10
+hu | הוּא | H1931 | ele | ISA.43.10
+roé | רֹעֶה | H7462 | pastor | PSA.23.1
+tson | צֹאן | H6629 | rebanho | EZK.34.12
+géfen | גֶּפֶן | H1612 | videira | PSA.80.8
+kérem | כֶּרֶם | H3754 | vinha | ISA.5.1
+kohén | כֹּהֵן | H3548 | sacerdote | LEV.21.10
+mikdásh | מִקְדָּשׁ | H4720 | santuário | EXO.25.8
+heikhál | הֵיכָל | H1964 | templo, palácio | ISA.6.1
+suká | סֻכָּה | H5521 | cabana, tabernáculo | LEV.23.34
+hanuká | חֲנֻכָּה | H2598 | dedicação | NEH.12.27
+yashá | יָשַׁע | H3467 | salvar | PSA.118.25
+shalóm | שָׁלוֹם | H7965 | paz, bem-estar | NUM.6.26
+ben | בֵּן | H1121 | filho | EZK.2.1
+adám | אָדָם | H120 | homem, ser humano | EZK.2.1
+bar | בַּר | H1247 | filho (aramaico) | DAN.7.13
+enásh | אֱנָשׁ | H606 | homem (aramaico) | DAN.7.13
+kadósh | קָדוֹשׁ | H6918 | santo | ISA.6.3
+ezóv | אֵזוֹב | H231 | hissopo | EXO.12.22
+étsem | עֶצֶם | H6106 | osso | EXO.12.46
+dakár | דָּקַר | H1856 | traspassar | ZEC.12.10
+gorál | גּוֹרָל | H1486 | sorte | PSA.22.18
+yáyin | יַיִן | H3196 | vinho | GEN.49.11
+nafáh | נָפַח | H5301 | soprar | GEN.2.7
+gan | גַּן | H1588 | jardim | GEN.2.8
+shaláh | שָׁלַח | H7971 | enviar | ISA.61.1
+ed | עֵד | H5707 | testemunha | DEU.19.15
+yatóm | יָתוֹם | H3490 | órfão | DEU.10.18
+nahám | נָחַם | H5162 | consolar | ISA.40.1
+aháv | אָהֵב | H157 | amar | LEV.19.18
+yadá | יָדַע | H3045 | conhecer | JER.31.34
+berít | בְּרִית | H1285 | aliança | JER.31.31
+dérekh | דֶּרֶךְ | H1870 | caminho | PSA.119.1
+prí | פְּרִי | H6529 | fruto | ISA.3.10
+néfesh | נֶפֶשׁ | H5315 | vida, alma | LEV.17.11
+dam | דָּם | H1818 | sangue | LEV.17.11
+basár | בָּשָׂר | H1320 | carne | ISA.40.6
+satán | שָׂטָן | H7854 | adversário, acusador | JOB.1.6
+shem | שֵׁם | H8034 | nome | EXO.3.15
+kos | כּוֹס | H3563 | cálice | ISA.51.17
+malákh | מַלְאָךְ | H4397 | mensageiro, anjo | GEN.28.12
+sulám | סֻלָּם | H5551 | escada | GEN.28.12
+mirmá | מִרְמָה | H4820 | engano | GEN.27.35
+teená | תְּאֵנָה | H8384 | figueira | MIC.4.4
+hatán | חָתָן | H2860 | noivo | ISA.62.5
+kalá | כַּלָּה | H3618 | noiva | ISA.62.5
+moshía | מוֹשִׁיעַ | H3467 | salvador | ISA.43.11
+kol | קוֹל | H6963 | voz | ISA.40.3
+midbár | מִדְבָּר | H4057 | deserto | ISA.40.3
+panáh | פָּנָה | H6437 | preparar, virar | ISA.40.3
+limúd | לִמּוּד | H3928 | ensinado, discípulo | ISA.54.13
+karát | כָּרַת | H3772 | cortar | JER.31.31
+nasá | נָשָׂא | H5375 | levantar, levar | ISA.52.13
+rum | רוּם | H7311 | exaltar | ISA.52.13
+zéra | זֶרַע | H2233 | semente, descendência | GEN.12.7
+hinám | חִנָּם | H2600 | sem causa, de graça | PSA.69.4
+sané | שָׂנֵא | H8130 | odiar | PSA.69.4
+tsur | צוּר | H6697 | rocha | EXO.17.6
+mélekh | מֶלֶךְ | H4428 | rei | ZEC.9.9
+hamór | חֲמוֹר | H2543 | jumento | ZEC.9.9
+ayír | עַיִר | H5895 | jumentinho | ZEC.9.9
+akév | עָקֵב | H6119 | calcanhar | PSA.41.9
+elohím | אֱלֹהִים | H430 | Deus, deuses, juízes | PSA.82.6
+masháh | מָשַׁח | H4886 | ungir | ISA.61.1
+sar | שַׂר | H8269 | príncipe | ISA.9.6
+lev | לֵב | H3820 | coração | ISA.6.10
+saláh | סָלַח | H5545 | perdoar | JER.31.34
+avón | עָוֺן | H5771 | iniquidade | ISA.53.6
+pakáh | פָּקַח | H6491 | abrir (os olhos) | ISA.35.5
+ivér | עִוֵּר | H5787 | cego | ISA.35.5
+simhá | שִׂמְחָה | H8057 | alegria | ISA.9.3
+maaséh | מַעֲשֶׂה | H4639 | obra | PSA.104.24
+yom | יוֹם | H3117 | dia | GEN.1.5
+av | אָב | H1 | pai | GEN.2.24
+natán | נָתַן | H5414 | dar | GEN.3.12
+ayin | עַיִן | H5869 | olho, fonte | GEN.16.7
+makór | מָקוֹר | H4726 | fonte | JER.2.13
+seír | נָשִׂיא | H5387 | príncipe | EZK.34.24
+avdá | עָבַד | H5647 | servir | EXO.3.12
+tóm | תָּם | H8535 | íntegro | GEN.25.27
+kenaaní | כְּנַעֲנִי | H3669 | cananeu, comerciante | ZEC.14.21

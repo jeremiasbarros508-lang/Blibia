@@ -2,7 +2,7 @@
 
 Plataforma de estudo da Bíblia pela Almeida Revista e Corrigida. Um capítulo por dia, em quatro passos: contexto, leitura, perguntas e prática. Os versículos voltam na revisão em 1, 3, 7, 16 e 35 dias.
 
-Esta versão traz o Evangelho de João completo: 879 versículos, 21 lições, 63 perguntas, 84 cartões e 140 palavras antigas explicadas.
+Esta versão traz o Evangelho de João completo: 879 versículos, 21 lições, 63 perguntas, 84 cartões, 140 palavras antigas explicadas, comentário dos 879 versículos e o texto grego palavra por palavra.
 
 ## Como abrir
 
@@ -33,23 +33,43 @@ node ferramentas/conferir.mjs
 
 O programa refaz os 879 versículos a partir do original de 1911, usando só a tabela `ferramentas/grafia.json`, e compara com o texto do app. Depois procura no texto, letra por letra, cada citação das lições, das perguntas e dos cartões. Qualquer diferença aparece na tela. Rode sempre que mudar algo em `dados/`.
 
-Contexto, títulos dos trechos, explicações, perguntas e definições não são Bíblia. Foram escritos para o app.
+Contexto, títulos dos trechos, explicações, comentário, perguntas e definições não são Bíblia. Foram escritos para o app.
+
+## Comentário e texto original
+
+Ao tocar num versículo aparecem três abas: **Explicação**, **Comentário** e **Original**. No Original cada palavra grega vem com a leitura e a palavra que corresponde na Almeida; tocando nela, aparecem o sentido e os outros lugares de João em que ela está.
+
+O texto do comentário fica em `fonte/joao/01.txt` até `21.txt`, um arquivo por capítulo, em texto simples. Para mudar alguma coisa, edite ali e rode:
+
+```
+node ferramentas/comentario.mjs
+```
+
+O programa grava `dados/joao-comentario.js` e recusa o que não confere: palavra grega que não está no versículo, palavra hebraica fora da lista conferida, frase entre “ ” que não está na Bíblia, referência que não existe. O jeito de escrever está em `fonte/LEIA-ME.md`.
+
+O comentário foi escrito com ajuda de inteligência artificial. As palavras originais e as citações foram conferidas por programa; a interpretação, não. Onde as igrejas pensam diferente, ele mostra os lados.
 
 ## Onde fica cada coisa
 
 | Pasta | O que tem |
 | --- | --- |
-| `dados/` | texto de João, lições, glossário e linha do tempo |
+| `dados/` | texto de João, lições, glossário, linha do tempo, comentário e grego |
+| `fonte/` | comentário em texto simples, dicionário grego em português, palavras hebraicas e passagens de 1911 citadas |
 | `js/nucleo.js` | progresso, datas e revisão |
 | `js/telas.js` | o que aparece em cada tela |
 | `js/app.js` | troca de telas e toques |
 | `js/cenas.js` | desenhos em azulejo |
 | `css/app.css` | aparência |
-| `ferramentas/` | conferidor e tabela de grafia |
+| `ferramentas/` | conferidor, montador do comentário e tabela de grafia |
+| `ferramentas/oficina/` | programas que prepararam o grego e as referências, para usar nos próximos livros |
 
 Progresso e caderno ficam só no aparelho de quem usa. Nada é enviado para lugar nenhum.
 
 ## Fontes
 
 - Texto: [biblia-arc1911](https://github.com/mazza/biblia-arc1911), baseado no [livro 62383 do Projeto Gutenberg](https://www.gutenberg.org/ebooks/62383), na versão de [open-bibles](https://github.com/seven1m/open-bibles).
+- Grego: [Textus Receptus](https://github.com/byztxt/greektext-textus-receptus), arquivo de Maurice A. Robinson, em domínio público.
+- Acentos, análise das palavras gregas, números de Strong e dicionários: [STEP Bible](https://www.STEPBible.org), www.STEPBible.org, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mudanças feitas aqui: palavras na ordem do Textus Receptus, ligação com a Almeida, leitura e sentidos em português.
+- Hebraico conferido na [Open Scriptures Hebrew Bible](https://hb.openscriptures.org), licença CC BY 4.0.
+- Referências cruzadas: notas da própria edição de 1911.
 - Letras: Literata e Hanken Grotesk, sob a licença SIL Open Font License (em `fontes/`).

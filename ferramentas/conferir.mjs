@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import * as C from './comentario.mjs';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const caixa = { window: {} }; caixa.window.window = caixa.window;
@@ -110,7 +111,23 @@ for (const [p, x] of caixa.window.LAMPADA.comoLer || []) for (const m of `${p} $
   if (!livro.hoje.flat().some(t => dentro(t.toLowerCase(), m[1].toLowerCase()))) erro('dicas de leitura', `“${m[1]}” não aparece em João`);
 }
 
-// 5. Todo arquivo que a página e o modo sem internet pedem tem de existir
+// 5. Comentário e grego: as mesmas checagens de comentario.mjs, e o arquivo do app igual ao que a fonte produz
+const com = C.monta(VERS.map((_, i) => i + 1));
+C.erros.forEach(m => erro('comentário', m));
+if (com.n !== 879) erro('comentário', `${com.n} versículos comentados, esperado 879`);
+if (fs.readFileSync(path.join(raiz, 'dados/joao-comentario.js'), 'utf8') !== C.texto(com.saida)) erro('comentário', 'dados/joao-comentario.js está velho: rode node ferramentas/comentario.mjs');
+const nuc = { document: {}, localStorage: { getItem: () => null, setItem() {} } }; nuc.window = nuc; vm.createContext(nuc);
+['dados/joao-texto.js', 'dados/joao-licoes-1.js', 'dados/joao-licoes-2.js', 'dados/joao-licoes-3.js', 'dados/glossario.js', 'dados/joao-grego.js', 'js/nucleo.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), nuc, { filename: f }));
+let gregas = 0, ligadas = 0;
+livro.hoje.forEach((cap, i) => cap.forEach((t, j) => {
+  const usado = []; nuc.LAMPADA.n.grego(i + 1, j + 1).forEach(p => {
+    gregas++; if (p.pos.length) ligadas++; const on = `grego de João ${i + 1}:${j + 1}`;
+    if (!nuc.LAMPADA.n.lema(p.s).sentido) erro(on, `${p.g} sem sentido no dicionário`);
+    p.pos.forEach(([a, b]) => { if (!(a >= 0 && b > a && b <= t.length)) erro(on, `${p.g} aponta para fora do versículo`); if (usado.some(([x, y]) => a < y && b > x)) erro(on, `${p.g} usa uma palavra que já é de outra`); usado.push([a, b]); });
+  });
+}));
+
+// 6. Todo arquivo que a página e o modo sem internet pedem tem de existir
 const pedidos = [...fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').matchAll(/(?:src|href)="([^"#:]+)"/g), ...fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').match(/ARQUIVOS = \[(.*?)\]/s)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 for (const f of new Set(pedidos)) if (!fs.existsSync(path.join(raiz, f))) erro('arquivos', `falta ${f}`);
 
@@ -118,5 +135,6 @@ console.log(`Versículos conferidos com o original de 1911: ${conta.versiculos} 
 console.log(`Perguntas: ${conta.perguntas}, cartões: ${conta.cartoes}, palavras do glossário: ${conta.glossario}`);
 console.log(`Trechos com referência: ${conta.trechos} (${conta.inteiros} são o versículo inteiro)`);
 console.log(`Citações entre aspas nas explicações: ${conta.aspas}`);
+console.log(`Comentário: ${com.n} versículos, ${com.pal} palavras. Grego: ${gregas} palavras, ${ligadas} ligadas a uma palavra da Almeida`);
 if (erros.length) { console.log(`\n${erros.length} PROBLEMA(S):`); erros.forEach(e => console.log('  - ' + e)); process.exit(1); }
 console.log('\nTudo igual ao texto. Nenhuma diferença.');

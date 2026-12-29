@@ -3,7 +3,7 @@
   'use strict';
   const L = window.LAMPADA, N = L.n, T = L.telas, $ = (s, p = document) => p.querySelector(s);
   const alvo = $('#conteudo'), nav = $('#nav'), aviso = $('#aviso'), jan = $('#janela');
-  const u = { per: null, rev: null, cad: { f: 'tudo', b: '' }, pal: { b: '' }, novo: 0, nota: null, verso: null, instalar: null };
+  const u = { per: null, rev: null, cad: { f: 'tudo', b: '' }, pal: { b: '' }, novo: 0, nota: null, verso: null, instalar: null, aba: 'explicacao', cheio: false, falhou: false };
   let rota = [], some, visitas = Date.now(), aqui = null; const pos = {};
   N.carrega();
 
@@ -45,8 +45,8 @@
     const m = monta(); if (!m) return;
     const y = scrollY;
     document.title = `${m[0]} · Lâmpada`; alvo.innerHTML = m[1]; nav.innerHTML = T.nav(m[2]);
-    document.body.classList.toggle('sem-barra', SEM_BARRA.includes(rota[0])); document.body.classList.remove('com-verso');
-    u.verso = null;
+    document.body.classList.toggle('sem-barra', SEM_BARRA.includes(rota[0])); document.body.classList.remove('com-verso', 'cheio'); nav.inert = false;
+    u.verso = null; u.cheio = false; if (celular.matches) u.aba = 'explicacao';
     if (fica) scrollTo(0, y);
   }
   function entra(primeira) {
@@ -63,13 +63,18 @@
     const v = rota[0] === 'biblia' && +rota[2];
     if (voltou && pos[aqui] != null) scrollTo(0, pos[aqui]);
     else if (v && $('#v' + v)) {
+      const aba = ['comentario', 'original'].includes(rota[3]) && rota[3]; if (aba && !celular.matches) u.aba = aba;
       abre(v, true); // e de novo quando as letras carregam, porque o texto muda de altura
-      if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (u.verso === v) abre(v, true); });
+      if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (u.verso === v && !u.cheio) abre(v, true); });
+      if (aba && celular.matches && !voltou) aoCheio(aba);
     }
     else { scrollTo(0, 0); if (!primeira && antes !== agora) { const h = $('h1', alvo); if (h) h.focus({ preventScroll: true }); } }
+    if (voltou && st.cheio && $('#v' + st.cheio.v)) abreCheio(st.cheio);
   }
   addEventListener('scroll', () => { if (aqui) pos[aqui] = scrollY; }, { passive: true });
   addEventListener('hashchange', () => entra());
+  // o botão de voltar do aparelho fecha o comentário em tela cheia
+  addEventListener('popstate', () => { if (le().join('/') !== rota.join('/')) return; const x = history.state && history.state.cheio; if (x) abreCheio(x); else if (u.cheio) saiCheio(); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   // ---------- avisos ----------
@@ -87,11 +92,42 @@
 
   // ---------- versículo ----------
   const cap = () => +$('.leitor').dataset.c, id = () => `JHN.${cap()}.${u.verso}`;
+  const celular = matchMedia('(max-width:899px)');
   function abre(v, rola) {
     const pv = $('#pv'), p = $('#v' + v); if (!pv || !p) return;
-    document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); p.classList.add('on');
-    u.verso = v; pv.innerHTML = T.verso(cap(), v); pv.scrollTop = 0; document.body.classList.add('com-verso');
-    encaixa(p, pv, rola);
+    limpaRealce(); document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); p.classList.add('on');
+    if (!u.cheio && celular.matches) u.aba = 'explicacao';
+    u.verso = v; pinta(); document.body.classList.add('com-verso');
+    if (!u.cheio) encaixa(p, pv, rola);
+  }
+  // desenha o painel; se a aba precisa de um arquivo que ainda não veio, busca e desenha de novo
+  function pinta() {
+    const pv = $('#pv'), v = u.verso, c = cap(), aba = u.aba, falta = { comentario: ['comentario'], original: ['comentario', 'grego'] }[aba]; if (!pv || !v) return;
+    pv.innerHTML = T.verso(c, v, { aba, falhou: u.falhou }); $('.pv-c', pv).scrollTop = 0; u.falhou = false;
+    if (!falta) return limpaRealce();
+    if (falta.every(N.tem)) { const k = N.comentario(c, v).k; return realca(k && N.tem('grego') ? N.grego(c, v).filter((_, i) => k[i]).flatMap(w => w.pos) : []); }
+    const mesmo = () => u.verso === v && u.aba === aba && $('.leitor') && cap() === c;
+    Promise.all(falta.concat('grego').map(N.traz)).then(() => { if (mesmo()) pinta(); }, () => { if (mesmo()) { u.falhou = true; pv.innerHTML = T.verso(c, v, { aba, falhou: true }); u.falhou = false; } });
+  }
+  // destaca no versículo as palavras de que se está falando (na grafia de hoje, que é a ligada ao grego)
+  let realcado = null;
+  function limpaRealce() { if (realcado && realcado.p.isConnected) realcado.p.children[1].textContent = realcado.t; realcado = null; const x = $('.pv-x'); if (x) x.textContent = x.textContent; }
+  function realca(pos) {
+    limpaRealce(); if (N.e.aj.graf === '1911' || !u.verso) return;
+    const t = N.versos(cap())[u.verso - 1], h = N.realca(t, pos), p = $('#v' + u.verso), x = $('.pv-x');
+    if (x) x.innerHTML = h; if (p && pos.length) { p.children[1].innerHTML = h; realcado = { p, t }; }
+  }
+  // ---------- comentário em tela cheia, no celular ----------
+  const registra = () => history.replaceState({ ...history.state, cheio: { v: u.verso, aba: u.aba } }, '');
+  function aoCheio(aba) { history.pushState({ ...history.state }, ''); u.aba = aba; abreCheio({ v: u.verso, aba }); registra(); }
+  function abreCheio(x) {
+    u.cheio = celular.matches; u.aba = x.aba; document.body.classList.toggle('cheio', u.cheio); nav.inert = u.cheio; const f = $('.folha'); if (f) f.inert = u.cheio;
+    $('#pv').style.maxHeight = ''; abre(x.v); const h = $('.pv-t h2'); if (h) h.focus({ preventScroll: true });
+  }
+  function saiCheio() {
+    const v = u.verso, p = $('#v' + v); u.cheio = false; u.aba = 'explicacao'; document.body.classList.remove('cheio'); nav.inert = false; const f = $('.folha'); if (f) f.inert = false;
+    fecha(); if (!p) return;
+    const r = p.getBoundingClientRect(), base = innerHeight - 90; if (r.top < 70 || r.bottom > base) scrollTo(0, scrollY + r.top - Math.max(70, (base - r.height) / 2));
   }
   // no celular o painel sobe por baixo: o versículo tem de caber no espaço que sobra acima dele
   function encaixa(p, pv, rola) {
@@ -102,8 +138,8 @@
     if (rola) scrollTo(0, scrollY + a.top - cima - Math.max(0, (base - cima - a.height) / 2)); // veio de um link: deixa no meio desse espaço
     else if (fixo && a.bottom > base) scrollBy({ top: Math.min(a.bottom - base, a.top - cima), behavior: 'smooth' });
   }
-  function fecha() { const v = u.verso; u.verso = null; document.body.classList.remove('com-verso'); document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); const pv = $('#pv'); if (pv) pv.innerHTML = '<div class="pv-vazio so-pc"><h2>Sobre o versículo</h2><p>Toque num versículo para ver a explicação.</p></div>'; const b = v && $(`#v${v} .vn`); if (b) b.focus({ preventScroll: true }); }
-  const refaz = () => { const v = u.verso; if (!v) return; const p = $('#v' + v); p.classList.toggle('mk', !!N.e.marcas[id()]); const tem = N.e.notas.some(n => n.ref === id()), t = $('.tem', p); if (tem && !t) p.insertAdjacentHTML('beforeend', '<i class="tem" title="Tem anotação"></i>'); if (!tem && t) t.remove(); $('#pv').innerHTML = T.verso(cap(), v); encaixa(p, $('#pv')); };
+  function fecha() { const v = u.verso; limpaRealce(); u.verso = null; document.body.classList.remove('com-verso'); document.querySelectorAll('.v.on').forEach(x => x.classList.remove('on')); const pv = $('#pv'); if (pv) pv.innerHTML = '<div class="pv-vazio so-pc"><h2>Sobre o versículo</h2><p>Toque num versículo para ver a explicação.</p></div>'; const b = v && $(`#v${v} .vn`); if (b) b.focus({ preventScroll: true }); }
+  const refaz = () => { const v = u.verso; if (!v) return; const p = $('#v' + v); p.classList.toggle('mk', !!N.e.marcas[id()]); const tem = N.e.notas.some(n => n.ref === id()), t = $('.tem', p); if (tem && !t) p.insertAdjacentHTML('beforeend', '<i class="tem" title="Tem anotação"></i>'); if (!tem && t) t.remove(); pinta(); if (!u.cheio) encaixa(p, $('#pv')); };
 
   // ---------- revisão ----------
   const nova = () => ({ fila: N.paraHoje().slice(0, 20), i: 0, certos: 0, esc: null, volta: null });
@@ -124,6 +160,20 @@
   const acoes = {
     menor: () => letra(-1), maior: () => letra(1),
     verso: b => (u.verso === +b.dataset.v ? fecha() : abre(+b.dataset.v)), 'fecha-verso': fecha,
+    aba: b => {
+      const k = b.dataset.k, foco = () => { const x = $('#aba-' + k); if (x) x.focus({ preventScroll: true }); };
+      if (!u.cheio && celular.matches && k !== 'explicacao') return aoCheio(k);
+      u.aba = k; pinta(); if (u.cheio) registra(); foco();
+    },
+    vizinho: b => { const v = u.verso + +b.dataset.d; if (!$('#v' + v)) return; abre(v); registra(); const x = $(`[data-a=vizinho][data-d="${b.dataset.d}"]`); (x && !x.disabled ? x : $('.pv-t h2')).focus({ preventScroll: true }); },
+    'sai-cheio': () => history.back(),
+    palavra: b => {
+      const li = b.parentNode, aberta = b.getAttribute('aria-expanded') === 'true', W = N.grego(cap(), u.verso), w = W[+b.dataset.i];
+      document.querySelectorAll('.gr-d').forEach(x => x.remove()); document.querySelectorAll('.gr [aria-expanded=true]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+      if (aberta) { const k = N.comentario(cap(), u.verso).k || {}; return realca(W.filter((_, i) => k[i]).flatMap(x => x.pos)); }
+      b.setAttribute('aria-expanded', 'true'); li.insertAdjacentHTML('beforeend', T.palavraGrega(w)); realca(w.pos);
+      const r = li.getBoundingClientRect(), q = $('.pv-c').getBoundingClientRect(); if (r.bottom > q.bottom) $('.pv-c').scrollBy({ top: Math.min(r.bottom - q.bottom + 8, r.top - q.top), behavior: 'smooth' });
+    },
     marcar: () => { const k = id(); if (N.e.marcas[k]) delete N.e.marcas[k]; else N.e.marcas[k] = N.hoje(); N.salva(); refaz(); $('[data-a=marcar]').focus(); },
     anotar: () => escreve({ ref: id(), tipo: 'nota' }), duvida: () => escreve({ ref: id(), tipo: 'duvida' }), 'nova-nota': () => escreve({ ref: null, tipo: 'nota' }),
     copiar: () => copia(`“${N.versos(cap())[u.verso - 1]}”\nJoão ${cap()}:${u.verso} (Almeida Revista e Corrigida, 1911)`, `João ${cap()}:${u.verso} copiado`),
@@ -174,7 +224,8 @@
     const p = ev.target.closest('.v');
     if (p && !ev.target.closest('a') && !String(getSelection())) { const v = +p.dataset.v; if (u.verso === v) fecha(); else abre(v); }
   });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && u.verso && !jan.open) fecha(); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && jan.open && $('#nx')) acoes['guarda-nota'](); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && u.verso && !jan.open) { if (u.cheio) history.back(); else fecha(); }
+    if (['ArrowLeft', 'ArrowRight'].includes(ev.key) && ev.target.getAttribute && ev.target.getAttribute('role') === 'tab') { const a = [...document.querySelectorAll('.pv-a [role=tab]')], i = a.indexOf(ev.target) + (ev.key === 'ArrowLeft' ? -1 : 1), x = a[(i + a.length) % a.length]; acoes.aba(x); } if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && jan.open && $('#nx')) acoes['guarda-nota'](); });
   // toque fora ou Esc não joga fora o que já foi escrito
   const escreveu = () => { const t = $('#nx'); return t && t.value !== t.defaultValue; };
   jan.addEventListener('cancel', ev => { if (escreveu()) ev.preventDefault(); });
